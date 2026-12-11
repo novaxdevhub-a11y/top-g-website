@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Top-G: performance parts, tools and gear</title>
+<meta name="claude:search" content="Demo online store called Top-G selling motorcycle performance parts, workshop tools and riding gear. Has a spinning 3D Top-G logo on the home page, a filterable shop, a cart, a checkout form and a choice of payment methods ending in an order confirmation. No real payments are taken. Black and yellow racing look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Big+Shoulders+Display:wght@800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d7d7d"/><stop offset=".35" stop-color="#f6f6f6"/><stop offset=".65" stop-color="#b2b2b2"/><stop offset="1" stop-color="#666"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5545"/><stop offset="1" stop-color="#a81208"/></linearGradient><linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab07f"/><stop offset="1" stop-color="#9a5a33"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c4c52"/><stop offset="1" stop-color="#0f0f11"/></linearGradient></defs></svg>
+<div id="loader" role="status" aria-live="polite" aria-label="Loading Top-G">
+ <div class="chk"></div>
+ <div class="ld">
+  <img src="logo.png" alt="Top-G" width="137" height="96">
+  <div class="row">
+   <div class="fwrap"><span class="pole"></span><div class="flag" id="flag"></div></div>
+   <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="gt" cx="100" cy="100" r="80" transform="rotate(135 100 100)"/><circle class="gr" cx="100" cy="100" r="80" transform="rotate(135 100 100)"/><circle class="gp" id="gp" cx="100" cy="100" r="80" transform="rotate(135 100 100)"/><g id="ticks"></g><g id="needle" transform="rotate(-135 100 100)"><path d="M96 106L100 34L104 106Z"/></g><circle class="hubc" cx="100" cy="100" r="9"/></svg><div class="pct"><span id="pct">0</span><small>%</small></div></div>
+  </div>
+  <div class="lbar"><i id="lbar"></i></div>
+  <div class="lst"><span id="lstat">Starting engine</span><span id="ltip"></span></div>
+ </div>
+</div>
+<noscript><style>#loader{display:none!important}</style></noscript>
+<script>
+(function(){
+ const L=document.getElementById('loader');if(!L)return;
+ const root=document.documentElement,$=id=>document.getElementById(id);
+ root.classList.add('loading');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fl=$('flag');for(let i=0;i<8;i++){const c=document.createElement('div');c.className='col';c.style.setProperty('--i',i);c.innerHTML='<i></i><i></i><i></i><i></i><i></i>';fl.appendChild(c)}
+ let tk='';for(let i=0;i<=27;i++){const a=(-135+i*10)*Math.PI/180,r1=i%3?69:64,r2=74,sx=Math.sin(a),sy=-Math.cos(a);tk+='<line x1="'+(100+r1*sx).toFixed(1)+'" y1="'+(100+r1*sy).toFixed(1)+'" x2="'+(100+r2*sx).toFixed(1)+'" y2="'+(100+r2*sy).toFixed(1)+'" stroke="'+(i>=23?'#e5322d':'#777')+'" stroke-width="'+(i%3?1.5:2.5)+'"/>'}
+ $('ticks').innerHTML=tk;
+ const tips=['Tap any part to see its full details.','Free delivery on orders above ₹5,000.','Not sure it fits? Ask us before you order.','Drag the logo to spin it.'];
+ let ti=0;$('ltip').textContent=tips[0];
+ const tipT=setInterval(()=>{ti=(ti+1)%tips.length;$('ltip').textContent=tips[ti]},2200);
+ const t0=performance.now(),MIN=reduce?500:2600;
+ let target=6,shown=0,load=false,hero=false,done=false;
+ const set=v=>{target=Math.max(target,v)};
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>set(45));
+ document.addEventListener('DOMContentLoaded',()=>set(72));
+ const chk=()=>{if(load&&hero)set(100)};
+ addEventListener('load',()=>{load=true;set(90);chk()});
+ addEventListener('hero-ready',()=>{hero=true;set(96);chk()});
+ setTimeout(()=>set(100),14000);
+ const creep=setInterval(()=>{if(target<68)target+=1.5},180);
+ const stat=p=>p<30?'Starting engine':p<60?'Loading parts and tools':p<90?'Fitting the photos':p<100?'Warming up the tyres':'Ready';
+ function draw(p){
+  const f=p/100;
+  $('pct').textContent=Math.round(p);$('lbar').style.width=p+'%';
+  $('gp').style.strokeDashoffset=(377*(1-f)).toFixed(1);$('gp').classList.toggle('red',p>85);
+  $('needle').setAttribute('transform','rotate('+(-135+270*f).toFixed(1)+' 100 100)');
+  if(!done)$('lstat').textContent=stat(p);
+ }
+ function finish(){
+  done=true;clearInterval(tipT);clearInterval(creep);
+  $('lstat').textContent='GO!';L.classList.add('go');
+  setTimeout(()=>{L.classList.add('sweep');setTimeout(()=>{L.remove();root.classList.remove('loading')},reduce?350:1000)},reduce?100:650);
+ }
+ function tick(now){
+  const paced=Math.min(100,(now-t0)/MIN*100);
+  const goal=Math.min(target,100,paced);
+  shown+=(goal-shown)*.08+(goal>shown?.12:0);
+  if(shown>goal)shown=goal;
+  draw(shown);
+  if(shown>=99.6&&target>=100&&now-t0>=MIN){draw(100);finish();return}
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+})();
+</script>
+<header>
+ <a class="logo" href="#home" aria-label="Top-G home"><img src="logo.png" alt="Top-G" width="137" height="96"></a>
+ <nav><a href="#shop">Shop</a><a href="#account" id="acct" hidden></a><a href="#cart" class="cartbtn">Cart (<span id="cnt">0</span>)</a></nav>
+</header>
+
+<main>
+<div id="v-home">
+ <div class="hero">
+  <div class="slides" id="slides" aria-hidden="true"></div>
+  <div class="hcopy">
+   <h1>Built fast.<br>Fitted right.</h1>
+   <p>Performance parts, workshop tools and riding gear for your bike. Pick what fits, check out in a minute.</p>
+   <div class="btns"><a class="btn y" href="#shop" data-f="All">Shop all parts</a><a class="btn" href="#shop" data-f="Tools">Browse tools</a></div>
+   <div class="dots"><button id="prev" aria-label="Previous photo">‹</button><button id="next" aria-label="Next photo">›</button><span id="cap"></span></div>
+   <div class="bar"><i id="fill"></i></div>
+  </div>
+ </div>
+ <div class="stripe"></div>
+ <section class="spin">
+  <div><h2>The Top-G mark</h2><p class="sub">Drag the logo to spin it and see it from every side.</p></div>
+  <div id="stage" role="img" aria-label="3D Top-G logo you can drag to spin"></div>
+ </section>
+ <div class="stripe"></div>
+ <section><h2>Shop by category</h2><p class="sub">Start with the part of the bike you want to improve.</p><div class="cats" id="cats"></div></section>
+ <section style="padding-top:0"><div class="shead"><div><h2>Featured parts</h2><p class="sub" style="margin-bottom:0">Genuine parts, ready to ship. Sample products for this demo.</p></div><a class="btn y" href="#shop" data-f="All">Shop all</a></div><div class="grid" id="feat"></div></section>
+ <div class="stripe"></div>
+ <section class="trust">
+  <div><b>Genuine parts</b>Every part checked before it ships.</div>
+  <div><b>Ships across India</b>Free delivery on orders above ₹5,000.</div>
+  <div><b>Fitment help</b>Tell us your bike and we’ll confirm the part fits.</div>
+ </section>
+</div>
+
+<div id="v-shop" class="page" hidden>
+ <h2>All parts</h2>
+ <div class="tools" style="margin-top:24px"><span id="tabs" style="display:contents"></span><input id="q" type="search" placeholder="Search parts or bike model" aria-label="Search parts"></div>
+ <div class="grid" id="grid"></div>
+</div>
+
+<div id="v-cart" class="page" hidden>
+ <h2>Your cart</h2>
+ <div id="cartbody"></div>
+</div>
+
+<div id="v-checkout" class="page" hidden>
+ <h2>Checkout</h2>
+ <p class="sub">Demo only: no real payment is taken. Don’t enter real card or bank details.</p>
+ <form id="form" class="wrap">
+  <div>
+   <label>Full name<input name="name" required autocomplete="name"></label>
+   <div class="two"><label>Mobile number<input name="phone" required pattern="[0-9]{10}" inputmode="numeric" placeholder="10 digits"></label><label>Pincode<input name="pin" required pattern="[0-9]{6}" inputmode="numeric" placeholder="6 digits"></label></div>
+   <label>Address<input name="addr" required autocomplete="street-address"></label>
+   <label>City<input name="city" required></label>
+   <p style="margin:22px 0 8px"><b>Payment method</b></p>
+   <div class="pay" id="pay">
+    <label><input type="radio" name="pm" value="UPI" checked>UPI</label>
+    <label><input type="radio" name="pm" value="Card">Credit or debit card</label>
+    <label><input type="radio" name="pm" value="Net banking">Net banking</label>
+    <label><input type="radio" name="pm" value="Cash on delivery">Cash on delivery</label>
+   </div>
+   <div id="payinfo"></div>
+  </div>
+  <aside class="sum" id="cosum"></aside>
+ </form>
+</div>
+
+<div id="v-done" class="page" hidden>
+ <h2>Order placed</h2>
+ <p class="sub" id="donemsg"></p>
+ <div class="sum" style="max-width:520px" id="donesum"></div>
+ <p class="note">This was a demo order. Nothing was charged.</p>
+ <div class="btns" style="margin-top:20px"><a class="btn y" href="#shop">Continue shopping</a></div>
+</div>
+<div id="v-product" class="page" hidden></div>
+<div id="v-login" class="page auth" hidden></div>
+<div id="v-account" class="page" hidden></div>
+</main>
+<footer class="foot">
+ <div class="fgrid">
+  <div class="fbrand"><img src="logo.png" alt="Top-G" width="137" height="96"><p>Performance parts, workshop tools and riding gear for your bike. Every part checked before it ships.</p></div>
+  <div><h4>Shop</h4><a href="#shop" data-f="All">All parts</a><a href="#shop" data-f="Powertrain">Powertrain</a><a href="#shop" data-f="Ignition">Ignition</a><a href="#shop" data-f="Brakes">Brakes</a><a href="#shop" data-f="Tools">Tools</a><a href="#shop" data-f="Gear">Gear</a><a href="#cart">Cart</a></div>
+  <div><h4>Company</h4><span class="t">About Top-G</span><span class="t">Shipping</span><span class="t">Support</span></div>
+  <div><h4>Policies</h4><span class="t">Privacy policy</span><span class="t">Terms and conditions</span><span class="t">Returns and refunds</span><span class="t">Shipping policy</span></div>
+  <div><h4>Reach us</h4><span class="t">Your shop address, city and pincode</span><span class="t">+91 00000 00000</span><span class="t">hello@yourshop.com</span></div>
+ </div>
+ <div class="fbar"><span>© 2026 Top-G. All rights reserved.</span><a class="nova" href="https://spontaneous-bombolone-97dea3.netlify.app" target="_blank" rel="noopener noreferrer" aria-label="Nova (opens in a new tab)">Nova</a></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
